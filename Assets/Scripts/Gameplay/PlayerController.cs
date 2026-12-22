@@ -96,7 +96,8 @@ namespace DemoGame.Gameplay
         }
 
         /// <summary>
-        /// Bắn cầu lửa bằng Space hoặc chuột trái thông qua Object Pooling.
+        /// Bắn cầu lửa bằng Space hoặc chuột trái thông qua Object Pooling,
+        /// tự động nhắm thẳng vào con quái (Enemy) gần nhân vật nhất.
         /// </summary>
         private void HandleShooting()
         {
@@ -110,17 +111,8 @@ namespace DemoGame.Gameplay
                 UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())
                 return;
 
-            Vector2 fireDir = lastMoveDirection;
-            if (Input.GetMouseButton(0) && Camera.main != null)
-            {
-                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-                mouseWorld.z = 0f;
-                Vector2 toMouse = (mouseWorld - (transform.position + Vector3.up * 0.45f));
-                if (toMouse.sqrMagnitude > 0.05f)
-                {
-                    fireDir = toMouse.normalized;
-                }
-            }
+            Vector3 origin = transform.position + Vector3.up * 0.45f;
+            Vector2 fireDir = GetDirectionToNearestEnemy(origin);
 
             float cooldown = gameConfig != null ? gameConfig.fireCooldown : 0.25f;
             float bulletSpeed = gameConfig != null ? gameConfig.fireballSpeed : 11f;
@@ -128,7 +120,7 @@ namespace DemoGame.Gameplay
 
             if (BulletPool.Instance != null)
             {
-                Vector3 spawnPos = transform.position + Vector3.up * 0.45f + (Vector3)(fireDir * 0.4f);
+                Vector3 spawnPos = origin + (Vector3)(fireDir * 0.35f);
                 BulletPool.Instance.SpawnBullet(spawnPos, fireDir, bulletSpeed);
             }
 
@@ -136,6 +128,39 @@ namespace DemoGame.Gameplay
             {
                 audioSource.PlayOneShot(shootClip, 0.7f);
             }
+        }
+
+        /// <summary>
+        /// Tìm hướng từ vị trí bắn tới tâm con quái (Enemy) gần nhất; nếu chưa có quái thì bắn theo hướng di chuyển.
+        /// </summary>
+        private Vector2 GetDirectionToNearestEnemy(Vector3 origin)
+        {
+            EnemyController[] enemies = FindObjectsByType<EnemyController>();
+            EnemyController nearest = null;
+            float minSqrDist = float.MaxValue;
+
+            foreach (EnemyController enemy in enemies)
+            {
+                if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
+                Vector3 enemyCenter = enemy.transform.position + Vector3.up * 0.4f;
+                float sqrDist = (enemyCenter - origin).sqrMagnitude;
+                if (sqrDist < minSqrDist)
+                {
+                    minSqrDist = sqrDist;
+                    nearest = enemy;
+                }
+            }
+
+            if (nearest != null)
+            {
+                Vector2 toEnemy = (nearest.transform.position + Vector3.up * 0.4f) - origin;
+                if (toEnemy.sqrMagnitude > 0.001f)
+                {
+                    return toEnemy.normalized;
+                }
+            }
+
+            return lastMoveDirection;
         }
 
         private void HandleInvulnerabilityFlash()
