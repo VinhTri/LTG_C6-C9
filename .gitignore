@@ -64,3 +64,7 @@ crashlytics-build.properties
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Unused Unity auto-generated files
+Assets/Resources/BillingMode.json
+Assets/Resources/BillingMode.json.meta
