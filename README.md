@@ -40,31 +40,6 @@
 
 ---
 
-## Bản đồ đối chiếu yêu cầu bài tập (Chương 6–9)
-
-### Phần A — Yêu cầu chức năng (A1–A10)
-| Mã | Kiến thức | Triển khai trong Project |
-| :--- | :--- | :--- |
-| **A1** | 6.1 Sprites — Import, Slicing, Pivot | `Assets/Sprites/PlayerSheet.png`, `EnemySheet.png`, `ItemsSheet.png` (`Sprite (2D and UI)`, `Multiple`, cắt lưới 64×64, Pivot ở chân `(0.5, 0)` cho nhân vật & quái) |
-| **A2** | 6.1 Sprites — SpriteRenderer & Sort Order | `Order in Layer` phân tầng (`ArenaBackground = 0`, `Coin = 5`, `Player/Enemy = 10`, `Fireball = 15`) kết hợp `Transparency Sort Mode = Custom Axis (0, 1, 0)` trên `Main Camera` |
-| **A3** | 6.2 Animations — Clips & Record mode | `Player_Idle.anim`, `Player_Run.anim`, `Enemy_Move.anim` (từ sprite sheet) + `Coin_FloatPulse.anim` (keyframe Transform Position/Scale & Color theo Record mode) |
-| **A4** | 6.2 Animations — Animator Controller & Code | `Assets/Animations/PlayerAnimator.controller` (State `Idle`, `Run`, `Hurt`; Parameter `Speed`, `IsMoving`, `Hurt`) gọi qua `SetFloat`, `SetBool`, `SetTrigger` trong `Assets/Scripts/Gameplay/PlayerController.cs` |
-| **A5** | 7.1–7.3 UI — Canvas, HUD, RectTransform | `HUDCanvas` (`Screen Space - Overlay`, `Scale With Screen Size 1920x1080`), Anchor & Pivot bám chuẩn 4 góc, cập nhật điểm/máu/thời gian/level qua `Assets/Scripts/UI/HUDController.cs` |
-| **A6** | 7.4–7.5 UI — Image & Button OnClick | Thanh máu `UI Image` (`Type = Filled`, `Horizontal`) + icon tim/xu; `PlayButton` gắn `OnClick` trực tiếp trong Inspector, các nút `Continue`/`Quit`/`Pause` gắn bằng `onClick.AddListener` trong `MainMenuUI.cs` & `PauseMenuUI.cs` |
-| **A7** | 8.1 Prefabs — Prefab Mode & `Instantiate` | 4 Prefab trong `Assets/Prefabs/` (`Enemy`, `EnemyFast`, `Coin`, `Fireball`); sinh quái & xu lúc chạy bằng `Instantiate` trong `Assets/Scripts/Gameplay/Spawner.cs` |
-| **A8** | 8.2–8.3 Prefabs — Prefab Variant & Override | `Assets/Prefabs/EnemyFast.prefab` là **Prefab Variant** kế thừa từ `Enemy.prefab` (override tốc độ `4.1`, máu `20`, màu đỏ cam, scale `0.85`); đặt sẵn instance `Enemy_OverrideDemo` trong `Gameplay.unity` để minh họa Override → Apply/Revert |
-| **A9** | 9.1–9.2 Data — `PlayerPrefs` & Cross-Scene | `Assets/Scripts/Data/PlayerPrefsManager.cs` lưu `HighScore`, `MasterVolume`, `PlayerName` có giá trị mặc định; `GameSessionManager.cs` dùng `DontDestroyOnLoad` + biến `static` truyền dữ liệu qua `GameOver` |
-| **A10** | 9.3, 9.5 Data — JSON, File & `ScriptableObject` | `SaveData.cs` (`[Serializable]`) & `SaveSystem.cs` lưu/đọc `savegame.json` tại `Application.persistentDataPath` bằng `JsonUtility` + `File`; `GameConfigSO.cs` & `Assets/ScriptableObjects/DefaultGameConfig.asset` cấu hình cân bằng game |
-
-### Phần B — Tính năng nâng cao (Cộng điểm)
-- **Animation Event**: `Player_Run.anim` gắn 2 event gọi `PlayerController.OnFootstep()` phát âm thanh bước chân (`Footstep.wav`).
-- **Sprite Atlas**: `Assets/Sprites/GameSpriteAtlas.spriteatlasv2` gom các sprite sheet để tối ưu số lượng Batches.
-- **World Space Canvas**: Thanh máu nổi đặt ngay trên đầu `Enemy.prefab` và kế thừa sang `EnemyFast.prefab`.
-- **Object Pooling**: `Assets/Scripts/Gameplay/BulletPool.cs` & `FireballProjectile.cs` tái sử dụng đạn cầu lửa thay cho `Instantiate`/`Destroy` liên tục.
-- **Bảng xếp hạng Top 5 JSON**: Tự động sắp xếp giảm dần và lưu Top 5 điểm cao nhất ra `leaderboard.json`, hiển thị tại `MainMenu` và `GameOver`.
-
----
-
 ## Cấu trúc thư mục chính
 ```text
 ├── Assets/
