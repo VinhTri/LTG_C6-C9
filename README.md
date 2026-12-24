@@ -4,7 +4,7 @@
 - **Họ và tên**: Trần Vinh Trí
 - **Mã sinh viên**: `BIT230407`
 - **Công cụ phát triển**: Unity 6 (`6000.6.12f1`), C#, TextMeshPro
-- **Link video thuyết minh**: *(Cập nhật link YouTube / Google Drive công khai)*
+- **Link video thuyết minh**: https://drive.google.com/drive/folders/1JIsL8DM1bVDmKpRGh5mrdElXSkikVznG
 
 ---
 
